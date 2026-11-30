@@ -1,0 +1,62 @@
+[build-system]
+requires = ["setuptools>=61.0.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nex-airgap"
+version = "0.1.0"
+description = "Cognitive Air-Gap Virtual Filesystem & Token Firewall for Multi-Megabyte Ingestion"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "AGPL-3.0-or-later" }
+authors = [{ name = "The Trinity", email = "inquiries@houseoflawpc.com" }]
+keywords = ["vfs", "airgap", "llm", "tokens", "firewall", "duckdb", "pdf", "security", "ram-filesystem"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: GNU Affero General Public License v3 or later (AGPLv3+)",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Security",
+    "Topic :: System :: Filesystems",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence"
+]
+dependencies = [
+    "pydantic>=2.10.0",
+    "rich>=13.7.0",
+    "nex-init>=0.1.0",
+]
+
+[project.optional-dependencies]
+pdf = [
+    "pypdf>=5.0.0",
+]
+fast = [
+    "curl-cffi>=0.7.0",
+    "selectolax>=0.3.21",
+    "duckdb>=1.1.0",
+]
+all = [
+    "pypdf>=5.0.0",
+    "curl-cffi>=0.7.0",
+    "selectolax>=0.3.21",
+    "duckdb>=1.1.0",
+]
+
+[project.scripts]
+nex-airgap = "nex_airgap:main"
+nexairgap = "nex_airgap:main"
+
+[project.urls]
+Homepage = "https://github.com/Alottagoodman/nex-airgap"
+Repository = "https://github.com/Alottagoodman/nex-airgap"
+Documentation = "https://github.com/Alottagoodman/nex-airgap#readme"
+
+[tool.setuptools]
+py-modules = ["nex_airgap"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["nex_airgap_components*"]
