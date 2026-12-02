@@ -1,5 +1,5 @@
 """
-ingestion.py - Ingest Remote URLs Directly into RAM VFS & Parse Tables into DuckDB.
+ingestion.py - Ingest Remote URLs Directly into RAM VFS & Parse Tables into DuckDB 2.0.
 """
 from __future__ import annotations
 
@@ -7,7 +7,7 @@ import hashlib
 import io
 import time
 import urllib.request
-from typing import Any, Dict, List, Optional, TYPE_CHECKING
+from typing import Any, Dict, List, TYPE_CHECKING
 
 from .models import AirgapReceipt, ReceiptStatusTag
 
@@ -64,7 +64,6 @@ def fetch_to_vfs(
         vfs.write(vfs_path, raw_bytes)
         digest = hashlib.sha256(raw_bytes).hexdigest()
 
-        # Auto-extract text companion if PDF
         is_pdf = raw_bytes.startswith(b"%PDF-") or vfs_path.lower().endswith(".pdf")
         if is_pdf and HAS_PYPDF:
             try:
@@ -102,6 +101,8 @@ def html_table_to_duckdb(
     target_table: str,
     keyword: str = "",
 ) -> Dict[str, Any]:
+    if not target_table.isidentifier():
+        raise ValueError(f"target_table must be a valid SQL identifier, got {target_table!r}")
     if not HAS_DUCKDB or not HAS_SELECTOLAX:
         return {"status": "ERROR", "error": "duckdb and selectolax are required for table extraction"}
 
@@ -120,11 +121,15 @@ def html_table_to_duckdb(
     if not found_rows or len(found_rows) < 2:
         return {"status": "ERROR", "error": f"No HTML table found matching keyword '{keyword}'"}
 
-    header = [f"col_{i}" for i in range(len(found_rows[0]))]
+    col_count = len(found_rows[0])
+    header = [f"col_{i}" for i in range(col_count)]
+    data_rows = [r[:col_count] + [""] * max(0, col_count - len(r)) for r in found_rows[1:]]
+    placeholders = ", ".join(["?"] * col_count)
+
     with duckdb.connect(duckdb_path) as conn:
-        conn.execute(
-            f"CREATE OR REPLACE TABLE {target_table} AS SELECT * FROM (VALUES {tuple(found_rows[1:])}) t({','.join(header)})"
-        )
-        row_count = conn.execute(f"SELECT COUNT(*) FROM {target_table}").fetchone()[0]
+        col_defs = ", ".join(f"{c} VARCHAR" for c in header)
+        conn.execute(f"CREATE OR REPLACE TABLE {target_table} ({col_defs})")
+        conn.executemany(f"INSERT INTO {target_table} VALUES ({placeholders})", data_rows)
+        row_count = next(conn.sql(f"SELECT COUNT(*) FROM {target_table}").iter_rows())[0]
 
     return {"status": "SUCCESS", "duckdb_table": target_table, "rows_loaded": row_count, "columns": header}

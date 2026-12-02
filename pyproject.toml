@@ -4,10 +4,10 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "nex-airgap"
-version = "0.1.0"
+version = "0.2.0"
 description = "Cognitive Air-Gap Virtual Filesystem & Token Firewall for Multi-Megabyte Ingestion"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 license = { text = "AGPL-3.0-or-later" }
 authors = [{ name = "The Trinity", email = "inquiries@houseoflawpc.com" }]
 keywords = ["vfs", "airgap", "llm", "tokens", "firewall", "duckdb", "pdf", "security", "ram-filesystem"]
@@ -16,7 +16,6 @@ classifiers = [
     "Intended Audience :: Developers",
     "License :: OSI Approved :: GNU Affero General Public License v3 or later (AGPLv3+)",
     "Programming Language :: Python :: 3",
-    "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Topic :: Security",
@@ -26,7 +25,7 @@ classifiers = [
 dependencies = [
     "pydantic>=2.10.0",
     "rich>=13.7.0",
-    "nex-init>=0.1.0",
+    "nex-init>=0.2.0",
 ]
 
 [project.optional-dependencies]
@@ -36,13 +35,15 @@ pdf = [
 fast = [
     "curl-cffi>=0.7.0",
     "selectolax>=0.3.21",
-    "duckdb>=1.1.0",
+    "duckdb>=2.0.0",
+    "pyarrow>=14.0.0",
 ]
 all = [
     "pypdf>=5.0.0",
     "curl-cffi>=0.7.0",
     "selectolax>=0.3.21",
-    "duckdb>=1.1.0",
+    "duckdb>=2.0.0",
+    "pyarrow>=14.0.0",
 ]
 
 [project.scripts]
