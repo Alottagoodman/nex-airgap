@@ -7,7 +7,7 @@ name = "nex-airgap"
 version = "0.2.0"
 description = "Cognitive Air-Gap Virtual Filesystem & Token Firewall for Multi-Megabyte Ingestion"
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.10"
 license = { text = "AGPL-3.0-or-later" }
 authors = [{ name = "The Trinity", email = "inquiries@houseoflawpc.com" }]
 keywords = ["vfs", "airgap", "llm", "tokens", "firewall", "duckdb", "pdf", "security", "ram-filesystem"]
